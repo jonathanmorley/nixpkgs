@@ -109,6 +109,11 @@ in {
       "lulu"
       # Not available in nixpkgs
       "oversight"
+      # Not available in nixpkgs. Its release zip was packaged in pkgs/orca
+      # (#258) until macOS reported that copy as damaged on medusa, cause not
+      # found; the cask installs the same release from the DMG. Self-updates
+      # via auto_updates.
+      "stablyai/orca/orca"
       # https://github.com/nixos/nixpkgs/issues/516928
       "warp"
       # Cannot allow screensharing with nix package

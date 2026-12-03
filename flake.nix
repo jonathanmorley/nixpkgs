@@ -35,6 +35,11 @@
       url = "github:homebrew/homebrew-cask";
       flake = false;
     };
+    # Orca's tap (cask `stablyai/orca/orca`), for nix-homebrew.
+    homebrew-orca = {
+      url = "github:stablyai/homebrew-orca";
+      flake = false;
+    };
   };
 
   outputs = inputs @ {
@@ -49,7 +54,7 @@
   }: let
     mkDarwinSystem = import ./lib/mkDarwinSystem.nix {
       inherit darwin home-manager nixpkgs oktaws gitignore;
-      inherit (inputs) nixpkgs-unstable nix-homebrew homebrew-core homebrew-cask;
+      inherit (inputs) nixpkgs-unstable nix-homebrew homebrew-core homebrew-cask homebrew-orca;
     };
 
     stateVersions = {
