@@ -48,7 +48,10 @@ assert_file_not_contains() {
   local pattern="$2"
   local description="$3"
 
-  if grep -Fq "$pattern" "$ROOT/$file"; then
+  # A missing file is a failure, not an absence of the pattern.
+  if [ ! -f "$ROOT/$file" ]; then
+    print_result 1 "$description (missing $file)"
+  elif grep -Fq "$pattern" "$ROOT/$file"; then
     print_result 1 "$description"
   else
     print_result 0 "$description"
@@ -142,15 +145,18 @@ assert_contains "pkgs/trajectory/launcher.sh" "TRAJECTORY_CAPTURE_URL" "Nix mode
 assert_contains "pkgs/trajectory/launcher.sh" "TRAJECTORY_SELECTOR_ALLOW_SETUP" "Nix mode refuses setup unless overridden"
 assert_contains "modules/ai/trajectory.nix" "home.activation.trajectory-setup" "Trajectory client setup runs from the module when enabled"
 assert_file_not_contains "modules/ai/home.nix" "home.activation.trajectory-setup" "Home Manager does not run trajectory setup unconditionally"
-assert_file_not_contains "modules/ai/home.nix" "lib.optional config.services.trajectory.opencode.enable" "Home Manager OpenCode wiring also checks services.trajectory.enable"
 assert_file_not_contains "modules/ai/darwin.nix" "trajectory-setup-ai" "Imperative setup helper is removed from Darwin module"
 assert_file_not_contains "modules/ai/darwin.nix" "selfupdate.conf" "Darwin module does not write the managed Trajectory self-update policy"
+assert_file_not_contains "modules/ai/darwin.nix" "OPENCODE_BINARY =" "Darwin module no longer sets OPENCODE_BINARY"
+assert_file_not_contains "modules/ai/darwin.nix" "launchd.user.agents" "Darwin module no longer installs a user agent"
+assert_contains "modules/ai/darwin.nix" "opencode-cleanup.sh" "Darwin module runs the OpenCode cleanup at activation"
+assert_file_exists "modules/ai/opencode-cleanup.sh" "OpenCode cleanup script exists"
+assert_contains "flake.nix" 'opencode-cleanup = pkgs.runCommand' "OpenCode cleanup test is exposed as a flake check"
+assert_contains "flake.nix" 'opencode-removed = let' "OpenCode removal is checked"
 assert_file_exists "modules/ai/trajectory.nix" "Trajectory module exists"
 assert_contains "modules/ai/trajectory.nix" "options.services.trajectory" "Trajectory module defines options"
 assert_contains "modules/ai/trajectory.nix" "mkEnableOption" "Trajectory module has enable option"
 assert_contains "modules/ai/trajectory.nix" "clients" "Trajectory module has clients option"
-assert_contains "modules/ai/trajectory.nix" "opencode" "Trajectory module has opencode option"
-assert_contains "modules/ai/home.nix" "trajectory.opencode.enable" "Home Manager makes OpenCode Trajectory wiring conditional on opencode.enable"
 assert_contains "modules/ai/trajectory.nix" "export.site" "Trajectory module has export.site option"
 assert_contains "modules/ai/trajectory.nix" "features.enabled" "Trajectory module has features.enabled option"
 assert_contains "modules/ai/trajectory.nix" "launchd.agents.trajectory-serve" "Trajectory module configures launchd agent"
@@ -158,12 +164,9 @@ assert_contains "modules/ai/trajectory.nix" "launchd.agents.trajectory-view" "Tr
 assert_contains "modules/ai/trajectory.nix" 'view' "Trajectory module has view option"
 assert_contains "lib/mkDarwinSystem.nix" "trajectory.nix" "Trajectory module is imported"
 assert_contains "modules/ai/home.nix" "services.trajectory" "Home Manager enables trajectory module"
-assert_contains "modules/ai/home.nix" 'trajectory-opencode/skills' "Home Manager configures Trajectory skills path for OpenCode"
-assert_contains "pkgs/trajectory/default.nix" "plugin/trajectory-opencode" "Trajectory package includes OpenCode plugin source"
 assert_contains "pkgs/trajectory/default.nix" "claude-marketplace" "Trajectory package includes Claude Code marketplace"
 assert_contains "pkgs/trajectory/default.nix" "fetchFromGitHub" "Trajectory package fetches plugin source from GitHub"
 assert_contains "modules/ai/home.nix" 'trajectory' "Home Manager references trajectory plugin"
-assert_contains "modules/ai/home.nix" 'mcp = lib.optionalAttrs' "Home Manager configures trajectory MCP server conditionally"
 assert_contains "modules/ai/home.nix" 'clients = ["cc"]' "Home Manager configures Claude Code client"
 assert_file_not_contains "modules/ai/darwin.nix" "CLAUDE_CODE_LOCAL_BINARY" "Claude Desktop binary override is not set for Trajectory"
 assert_contains "flake.nix" 'trajectory = pkgs.runCommand "trajectory-tests"' "Trajectory static test is exposed as a flake check"

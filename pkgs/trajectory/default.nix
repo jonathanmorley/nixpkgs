@@ -75,7 +75,6 @@ in
 
       # Client plugin sources (loaded directly by each agent's plugin runtime)
       mkdir -p "$out/.trajectory/plugin"
-      cp -r ${pluginSource}/plugin/trajectory-opencode "$out/.trajectory/plugin/trajectory-opencode"
       cp -r ${pluginSource}/plugin/trajectory "$out/.trajectory/claude-marketplace"
 
       # Signed Nix binary for direct invocation

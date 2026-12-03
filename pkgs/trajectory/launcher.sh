@@ -21,8 +21,8 @@ if [ -n "$selector_file" ]; then
   fi
   case $active in
   nix)
-    # The client integrations (Claude Code's installed plugins, OpenCode's
-    # config and plugin pointer) are shared with the other install. setup
+    # The client integrations (Claude Code's installed plugins, and the
+    # other clients' config) are shared with the other install. setup
     # and uninstrument rewrite them, so they're refused unless asked for.
     # The command is the first argument that isn't a flag.
     if [ "${TRAJECTORY_SELECTOR_ALLOW_SETUP:-}" != 1 ]; then

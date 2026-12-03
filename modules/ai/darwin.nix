@@ -1,26 +1,29 @@
-{config, ...}: let
-  # The Home Manager profile's opencode (useUserPackages), not a store path:
-  # the value survives version bumps and garbage collection without a new
-  # login.
-  opencodeBinary = "/etc/profiles/per-user/${config.system.primaryUser}/bin/opencode";
+# OpenCode and OpenChamber were removed from every machine on 2026-12-03.
+# Until then this module set OPENCODE_BINARY in the user's launchd domain and
+# installed the opencode-binary-env login agent that set it again at login;
+# now it only cleans those up. nix-darwin's userLaunchd activation runs only
+# when the new generation still has a user agent or variable, and unloads
+# outside the user's GUI domain, so the old agent can stay loaded and keep
+# setting the variable at every login. opencode-cleanup.sh boots the agent out
+# of gui/<uid>, removes its plist, unsets the variable unless this generation
+# sets it, fails the activation if either is left behind, and does nothing
+# once both are gone. checks.opencode-cleanup tests the script;
+# checks.opencode-removed asserts the configuration no longer defines either.
+# TODO: remove this module, its script and both checks once every machine has
+# switched to a generation from after 2026-12-03.
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}: let
+  user = lib.escapeShellArg config.system.primaryUser;
+  keepVariable =
+    if config.launchd.user.envVariables ? OPENCODE_BINARY
+    then "1"
+    else "0";
 in {
-  # Trajectory is installed per-user by modules/ai/trajectory.nix, gated on
-  # services.trajectory.enable, so consumers can switch it off entirely.
-
-  # OpenChamber Desktop is installed by Nix (see pkgs/openchamber-desktop,
-  # wired into home.packages in modules/ai/home.nix) rather than Homebrew:
-  # its OpenChamber.app bundle has no bin artifacts, so terminal `opencode`
-  # keeps resolving to the v2 CLI. OpenCode Desktop is intentionally not
-  # installed.
-
-  # OpenChamber otherwise starts the OpenCode CLI bundled in its .app, which
-  # lags the Nix one. It reads OPENCODE_BINARY from its environment, and as a
-  # GUI app it only sees launchd's. envVariables sets it at activation only
-  # (launchctl setenv does not outlive the login session), so the agent sets
-  # it again at every login.
-  launchd.user.envVariables.OPENCODE_BINARY = opencodeBinary;
-  launchd.user.agents.opencode-binary-env.serviceConfig = {
-    ProgramArguments = ["/bin/launchctl" "setenv" "OPENCODE_BINARY" opencodeBinary];
-    RunAtLoad = true;
-  };
+  system.activationScripts.postActivation.text = ''
+    ${lib.getExe pkgs.bash} ${./opencode-cleanup.sh} ${user} ~${user}/Library/LaunchAgents ${config.system.build.launchd}/user/Library/LaunchAgents ${keepVariable}
+  '';
 }
