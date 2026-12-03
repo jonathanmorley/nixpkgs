@@ -4,6 +4,7 @@
   home-manager,
   homebrew-cask,
   homebrew-core,
+  homebrew-orca,
   nix-homebrew,
   nixpkgs,
   nixpkgs-unstable,
@@ -35,6 +36,7 @@ in
             taps = {
               "homebrew/homebrew-core" = homebrew-core;
               "homebrew/homebrew-cask" = homebrew-cask;
+              "stablyai/orca" = homebrew-orca;
             };
             mutableTaps = false;
           };
@@ -72,10 +74,6 @@ in
                 # OpenChamber Desktop is not in nixpkgs; package the official
                 # GitHub release .app bundle (see pkgs/openchamber-desktop).
                 openchamber-desktop = prev.callPackage ../pkgs/openchamber-desktop {};
-                # Orca is not in nixpkgs (nixpkgs' `orca` is the GNOME screen
-                # reader); package the official GitHub release .app bundle
-                # (see pkgs/orca).
-                orca = prev.callPackage ../pkgs/orca {};
                 trajectory = prev.callPackage ../pkgs/trajectory {};
                 windscribe = prev.callPackage ../pkgs/windscribe {};
               })
