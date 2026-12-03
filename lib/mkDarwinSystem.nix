@@ -36,7 +36,11 @@ in
             taps = {
               "homebrew/homebrew-core" = homebrew-core;
               "homebrew/homebrew-cask" = homebrew-cask;
-              "stablyai/orca" = homebrew-orca;
+              # nix-homebrew names each tap's directory after this key, and
+              # Homebrew looks for third-party taps under `homebrew-<repo>`
+              # (see "Declarative Taps" in its README). The cask is still
+              # `stablyai/orca/orca`.
+              "stablyai/homebrew-orca" = homebrew-orca;
             };
             mutableTaps = false;
           };
