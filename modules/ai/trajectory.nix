@@ -178,8 +178,8 @@ in {
           install's client integrations; anything else, or no file, runs the
           other install as `preferInstalled` does. `trajectory-select` writes
           and reports the choice. Serve starts on demand, so the launchd
-          agents, `clients` and the OpenCode wiring must be off: wire clients
-          to the launcher yourself.
+          agents and `clients` must be off: wire clients to the launcher
+          yourself.
         '';
       };
 
@@ -396,14 +396,6 @@ in {
       example = ["cc" "codex" "cursor"];
     };
 
-    opencode = {
-      enable = lib.mkOption {
-        type = lib.types.bool;
-        default = true;
-        description = "Wire the Trajectory plugin, MCP server, and skills into OpenCode. Disable when a Claude Code compatibility layer already provides Trajectory config in OpenCode to avoid duplication.";
-      };
-    };
-
     required_destinations = lib.mkOption {
       type = lib.types.listOf (lib.types.attrsOf lib.types.anything);
       default = [];
@@ -500,10 +492,6 @@ in {
           assertion = cfg.clients == [];
           message = "services.trajectory.clients must be empty with the selector: `trajectory setup` would rewrite client integrations the other install shares.";
         }
-        {
-          assertion = !cfg.opencode.enable;
-          message = "services.trajectory.opencode.enable must be false with the selector: its MCP entry runs the package outside the selector.";
-        }
       ];
 
     home.packages = [binary];
@@ -513,8 +501,7 @@ in {
     home.file."${homeRelative}/config.defaults.yaml" = lib.mkIf (cfg.configFile.enable && cfg.managedDefaults != {}) {source = configDefaultsYaml;};
 
     # Register the Trajectory plugin with configured clients on every
-    # activation. OpenCode needs no registration: its plugin is loaded via
-    # the settings.plugin path in modules/ai/home.nix.
+    # activation.
     home.activation.trajectory-setup = lib.mkIf (cfg.clients != []) (lib.hm.dag.entryAfter ["writeBoundary"] ''
       # Ensure Homebrew and profile binaries are on PATH for client detection
       export PATH="/opt/homebrew/bin:/usr/local/bin:''${PATH:-}"

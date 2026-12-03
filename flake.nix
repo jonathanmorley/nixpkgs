@@ -199,7 +199,6 @@
               home = "${homeDirectory}/.local/share/trajectory";
               server.port = 19300;
               serve.enable = false;
-              opencode.enable = false;
               selector.enable = true;
               auth.mode = "managed_keychain";
               export.ml_app = "test-app";
@@ -247,7 +246,6 @@
             assert fails "serve.enable" (lib.recursiveUpdate selector {serve.enable = true;});
             assert fails "view.enable" (lib.recursiveUpdate selector {view.enable = true;});
             assert fails "clients" (lib.recursiveUpdate selector {clients = ["cc"];});
-            assert fails "opencode.enable" (lib.recursiveUpdate selector {opencode.enable = true;});
             assert fails "home" (lib.recursiveUpdate selector {home = "${homeDirectory}/.trajectory";});
             assert fails "port" (lib.recursiveUpdate selector {server.port = 19222;});
             assert fails "home" (lib.recursiveUpdate selector {home = "/var/trajectory";});
@@ -344,7 +342,6 @@
                     server.port = 19300;
                     serve.enable = false;
                     clients = lib.mkForce [];
-                    opencode.enable = false;
                   };
                 }
               ];
@@ -358,8 +355,6 @@
             assert (builtins.head launchers).selector.port == 19300;
             assert !(builtins.any (p: (p.pname or "") == "trajectory") home.home.packages);
             assert !(builtins.any (p: (p.pname or "") == "trajectory") system.config.environment.systemPackages);
-            assert !(mentions home.programs.opencode.settings);
-            assert !((home.programs.opencode.settings.mcp or {}) ? trajectory);
             assert !(builtins.any (lib.hasInfix "trajectory") (builtins.attrNames home.launchd.agents));
             assert !(builtins.any (lib.hasInfix "trajectory") (builtins.attrNames home.home.activation));
             assert !(mentions (map (f: f.source) (builtins.attrValues home.home.file)));
@@ -517,7 +512,7 @@
             assert cfg.sshProvider == "bitwarden";
             assert cfg.sshKeys."github.com" == "ssh-ed25519 test";
               pkgs.runCommand "module-eval-bitwarden" {} "touch $out";
-          module-eval-opencode-model = let
+          module-eval-1password = let
             inherit (pkgs) lib;
             eval = lib.evalModules {
               modules = [
@@ -527,7 +522,6 @@
                     profiles = ["personal"];
                     sshProvider = "1password";
                     sshKeys."github.com" = "ssh-ed25519 test";
-                    opencodeModel = "opencode/small-pickle";
                   };
                 }
               ];
@@ -536,9 +530,29 @@
           in
             assert cfg.profiles == ["personal"];
             assert cfg.sshProvider == "1password";
-            assert cfg.opencodeModel == "opencode/small-pickle";
             assert cfg.sshKeys."github.com" == "ssh-ed25519 test";
-              pkgs.runCommand "module-eval-opencode-model" {} "touch $out";
+              pkgs.runCommand "module-eval-1password" {} "touch $out";
+          # The OpenCode cleanup the activation runs (modules/ai/opencode-cleanup.sh), with a fake sudo
+          # and launchctl, against temporary launch-agent directories.
+          opencode-cleanup = pkgs.runCommand "opencode-cleanup-tests" {} ''
+            ${pkgs.bash}/bin/bash ${./tests/opencode-cleanup.sh} ${./modules/ai/opencode-cleanup.sh}
+            touch "$out"
+          '';
+          # OpenCode and OpenChamber are gone from the shared configuration, and the activation
+          # runs the cleanup of what earlier generations installed.
+          opencode-removed = let
+            inherit (pkgs) lib;
+            cfg = self.darwinConfigurations.gha-aarch64-darwin.config;
+            home = cfg.home-manager.users.runner;
+          in
+            assert !(cfg.launchd.user.envVariables ? OPENCODE_BINARY);
+            assert !(cfg.launchd.user.agents ? opencode-binary-env);
+            assert !home.programs.opencode.enable;
+            assert !(builtins.any (p: builtins.elem (p.pname or "") ["opencode" "openchamber-desktop"]) home.home.packages);
+            assert lib.hasInfix "opencode-cleanup.sh" cfg.system.activationScripts.postActivation.text;
+            # The generation does not set OPENCODE_BINARY, so the cleanup unsets it.
+            assert lib.hasInfix "/user/Library/LaunchAgents 0" cfg.system.activationScripts.postActivation.text;
+              pkgs.runCommand "opencode-removed" {} "touch $out";
           # docs/superpowers/ holds tracked specs/plans in some repos; it must not be globally ignored.
           git-ignores = let
             ignores = self.darwinConfigurations.gha-aarch64-darwin.config.home-manager.users.runner.programs.git.ignores;
@@ -546,17 +560,6 @@
             assert builtins.elem "/.worktrees/" ignores;
             assert !(builtins.elem "docs/superpowers/" ignores);
               pkgs.runCommand "git-ignores" {} "touch $out";
-          # OpenChamber must start the Nix opencode, which the profile path has to provide.
-          openchamber-opencode-binary = let
-            cfg = self.darwinConfigurations.gha-aarch64-darwin.config;
-            binary = "/etc/profiles/per-user/runner/bin/opencode";
-          in
-            assert cfg.launchd.user.envVariables.OPENCODE_BINARY == binary;
-            assert cfg.launchd.user.agents.opencode-binary-env.serviceConfig.ProgramArguments == ["/bin/launchctl" "setenv" "OPENCODE_BINARY" binary];
-            assert cfg.launchd.user.agents.opencode-binary-env.serviceConfig.RunAtLoad;
-            assert cfg.home-manager.useUserPackages;
-            assert builtins.elem cfg.home-manager.users.runner.programs.opencode.package cfg.home-manager.users.runner.home.packages;
-              pkgs.runCommand "openchamber-opencode-binary" {} "touch $out";
         };
         devShells.default = config.pre-commit.devShell;
         pre-commit.settings = {

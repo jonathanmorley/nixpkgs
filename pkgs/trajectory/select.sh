@@ -102,5 +102,5 @@ binary: $binary
 home: $home
 port: $port
 serve: $serve
-restart: running OpenCode, Claude Code and Trajectory MCP processes keep the install they started with; restart them to switch.
+restart: running Claude Code and Trajectory MCP processes keep the install they started with; restart them to switch.
 EOF
