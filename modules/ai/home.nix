@@ -14,6 +14,9 @@ in {
     # Home Manager linkApps symlinks it into ~/Applications. OpenCode
     # Desktop is intentionally not installed.
     pkgs.openchamber-desktop
+    # Orca .app bundle (see pkgs/orca), linked into ~/Applications the
+    # same way.
+    pkgs.orca
   ];
 
   programs.opencode = {
