@@ -71,7 +71,7 @@ cachix doctor
 The shared Home Manager configuration enables Trajectory (`services.trajectory`, `modules/ai/trajectory.nix`) with `clients = ["cc"]`.
 Every activation runs `trajectory setup --clients cc --non-interactive` to install or refresh the Claude Code plugin, and a launchd agent runs `trajectory serve`; `modules/ai/home.nix` adds the OpenCode plugin, MCP server and skills (`services.trajectory.opencode.enable`).
 
-The shared Home Manager configuration installs the OpenCode v2 CLI (`opencode`, packaged in `pkgs/opencode` from the official `@opencode/cli` release tarballs since nixpkgs still tracks the v1 Go binary; bump the version there to update) and OpenChamber Desktop (`OpenChamber.app`, packaged in `pkgs/openchamber-desktop` from the official GitHub release zips at `https://github.com/openchamber/openchamber/releases`; bump the version there to update). OpenCode Desktop is intentionally not installed.
+The shared Home Manager configuration installs the OpenCode v2 CLI (`opencode`, packaged in `pkgs/opencode` from the official `@opencode/cli` release tarballs since nixpkgs still tracks the v1 Go binary; bump the version there to update) and OpenChamber Desktop (`OpenChamber.app`, packaged in `pkgs/openchamber-desktop` from the official GitHub release zips at `https://github.com/openchamber/openchamber/releases`; bump the version there to update). OpenCode Desktop is intentionally not installed. The same configuration installs Orca (`Orca.app`, packaged in `pkgs/orca` from the official GitHub release zips at `https://github.com/stablyai/orca/releases`; bump the version there to update).
 
 The Trajectory configuration test runs during `nix flake check` through the `checks.trajectory` derivation.
 
@@ -107,6 +107,10 @@ VS Code runs from the read-only Nix store, so its built-in updater can never ins
   With `mutableUserSettings` (newer Home Manager), `settings.json` stays writable and activation sets the key as above.
 
 The behavior tests run during `nix flake check` through the `checks.vscode-update-mode` and `checks.vscode-update-mode-hm` derivations.
+
+## Orca
+
+Orca runs from the read-only Nix store, so its built-in updater can never install an update; Orca updates only when `pkgs/orca` is bumped to a new release. Set Orca's own update control to Off (the Off, Check and Install controls arrived in v1.4.287) so it stops trying.
 
 ## Downstream Darwin Configurations
 
