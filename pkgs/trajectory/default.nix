@@ -13,15 +13,15 @@
     aarch64-linux = "trajectory-linux-arm64";
   };
   hashes = {
-    aarch64-darwin = "sha256-B1eBvlqusGimVBmIjh9Q54xPaQ0wfLoSZJBFtzYN3WE=";
-    x86_64-darwin = "sha256-grVtY+Gs/yfIVaiE771nUdHvEWQitGW4S0EWXSwXtSg=";
-    x86_64-linux = "sha256-t2B9UfasW+465W4qKNHqhWPaH+g8LsUHMtVon2U6RnE=";
-    aarch64-linux = "sha256-/VJpPWV6sQoFLJT4RD3sI3itYalkwxlvtAFVmzwC9uk=";
+    aarch64-darwin = "sha256-SdcNNCG4QAuW5wdIAduowUBfQjD9bjPZorBhFYLZ4BI=";
+    x86_64-darwin = "sha256-MoU9Txlu3IujFhD/SDG+CiOhFxjv1CKPBA06S1I5lso=";
+    x86_64-linux = "sha256-McCE/HVjtWa0hWlGOlPGBGm/41FHjLj4fDe72jgy2DA=";
+    aarch64-linux = "sha256-PwT1pSZ4nQsRjoqvjqNW0V+2r4FHtFeaU9W/73s0i0s=";
   };
 in
   stdenvNoCC.mkDerivation (_finalAttrs: rec {
     pname = "trajectory";
-    version = "0.6.3";
+    version = "0.6.4";
 
     asset = assets.${system} or (throw "Unsupported Trajectory platform: ${system}");
 
@@ -32,24 +32,24 @@ in
 
     interceptShared = fetchurl {
       url = "https://raw.githubusercontent.com/datadog-labs/trajectory/v${version}/intercepts/intercept-shared.mjs";
-      hash = "sha256-jWZPXBqisMxKptqInz9TRgta3C25ua754oG5YiF2Z+w=";
+      hash = "sha256-iB7vWzi+w+0qggld0eExEMnfTkmKskmxOJknppjhYAo=";
     };
 
     bunLlmIntercept = fetchurl {
       url = "https://raw.githubusercontent.com/datadog-labs/trajectory/v${version}/intercepts/bun-llm-intercept.mjs";
-      hash = "sha256-gt63ohuoZfeccTuaM7CmQFNzxsCKoB/76hSxenGEo8E=";
+      hash = "sha256-lFKYuaovKuMWKX94jjNJpi8BoMwwKtBNxc+qF4SGpFM=";
     };
 
     nodeLlmSpy = fetchurl {
       url = "https://raw.githubusercontent.com/datadog-labs/trajectory/v${version}/intercepts/node-llm-spy.cjs";
-      hash = "sha256-LqEK5lQ+ZI5rNNUzi81xduA9bW7N5wC7EHE5xs1SLkc=";
+      hash = "sha256-3/Gdfx9Nu1LZBgfM8+BjOoOIdJNFCGlrzTwDkDVxfzc=";
     };
 
     pluginSource = fetchFromGitHub {
       owner = "datadog-labs";
       repo = "trajectory";
       rev = "v${version}";
-      hash = "sha256-+dOvhJ0pzdKtkL+PS420FpkGNE6ytHZx6Tbcc2xX+0k=";
+      hash = "sha256-3FvcKHN2hEcAzuVGaAVWKf1zRJFm5hNi9ne8GT2zBe4=";
     };
 
     dontUnpack = true;
