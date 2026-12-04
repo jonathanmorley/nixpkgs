@@ -102,6 +102,9 @@
       # Tools
       cachix
       coreutils
+      # Cozyla display bridge; reads its 600 session.env from
+      # $COZYLA_BRIDGE_DIR (default: /var/lib/hermes/cozyla-bridge).
+      cozyla-bridge
       dasel
       doggo
       dust

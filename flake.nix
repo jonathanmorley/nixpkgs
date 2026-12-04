@@ -40,6 +40,10 @@
       url = "github:stablyai/homebrew-orca";
       flake = false;
     };
+    cozyla-bridge = {
+      url = "github:jonathanmorley/cozyla-bridge/v1.0.0";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs = inputs @ {
@@ -55,6 +59,7 @@
     mkDarwinSystem = import ./lib/mkDarwinSystem.nix {
       inherit darwin home-manager nixpkgs oktaws gitignore;
       inherit (inputs) nixpkgs-unstable nix-homebrew homebrew-core homebrew-cask homebrew-orca;
+      inherit (inputs) cozyla-bridge;
     };
 
     stateVersions = {

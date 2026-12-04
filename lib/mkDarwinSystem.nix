@@ -5,6 +5,7 @@
   homebrew-cask,
   homebrew-core,
   homebrew-orca,
+  cozyla-bridge,
   nix-homebrew,
   nixpkgs,
   nixpkgs-unstable,
@@ -65,6 +66,9 @@ in
                 # with a deprecation warning and misses the binary cache.
                 fnox = nixpkgs-unstable.legacyPackages.${prev.stdenv.hostPlatform.system}.fnox;
                 oktaws = oktaws.packages.${prev.stdenv.hostPlatform.system}.default;
+                # Released by its own flake; no credentials are part of the
+                # package — each host supplies its own 600 session file.
+                cozyla-bridge = cozyla-bridge.packages.${prev.stdenv.hostPlatform.system}.default;
                 trajectory = prev.callPackage ../pkgs/trajectory {};
                 windscribe = prev.callPackage ../pkgs/windscribe {};
               })

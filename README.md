@@ -104,6 +104,10 @@ VS Code runs from the read-only Nix store, so its built-in updater can never ins
 
 The behavior tests run during `nix flake check` through the `checks.vscode-update-mode` and `checks.vscode-update-mode-hm` derivations.
 
+## Cozyla bridge
+
+`cozyla-bridge` comes from `github:jonathanmorley/cozyla-bridge/v1.0.0`, built by that repo's flake and released with binaries on GitHub. It reads its token from `$COZYLA_BRIDGE_DIR/session.env` (mode 600), a host-local file that is never part of the package. The default directory is `/var/lib/hermes/cozyla-bridge`.
+
 ## Downstream Darwin Configurations
 
 This flake exports `lib.mkDarwinSystem` for downstream configurations that need
