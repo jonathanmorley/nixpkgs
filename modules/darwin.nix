@@ -92,7 +92,8 @@ in {
       cleanup = "uninstall";
       # Upgrade managed brews/casks on activation so pinned version bumps
       # actually take effect. Note: brew still skips casks that declare
-      # `auto_updates`, so pinned casks must not set it.
+      # `auto_updates`, so pinned casks must not set it (or be marked
+      # `greedy = true`).
       upgrade = true;
     };
     casks = [
@@ -114,8 +115,13 @@ in {
       # found; the cask installs the same release from the DMG. Self-updates
       # via auto_updates.
       "stablyai/orca/orca"
-      # https://github.com/nixos/nixpkgs/issues/516928
-      "warp"
+      # https://github.com/nixos/nixpkgs/issues/516928. It self-updates
+      # (auto_updates), which brew skips on upgrade, so greedy pins it to
+      # the tap version.
+      {
+        name = "warp";
+        greedy = true;
+      }
       # Cannot allow screensharing with nix package
       "zoom"
     ];
