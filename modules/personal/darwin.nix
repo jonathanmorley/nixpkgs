@@ -1,8 +1,12 @@
 {pkgs, ...}: {
   # Non-work applications — only included when the "personal" profile is active.
   homebrew.casks = [
-    # The GUI is not available in nixpkgs
-    "tailscale-app"
+    # The GUI is not available in nixpkgs. It self-updates (auto_updates),
+    # which brew skips on upgrade, so greedy pins it to the tap version.
+    {
+      name = "tailscale-app";
+      greedy = true;
+    }
     "balenaetcher"
     "bambu-studio"
     # Not available in nixpkgs
