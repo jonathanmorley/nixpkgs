@@ -538,8 +538,8 @@
             ${pkgs.bash}/bin/bash ${./tests/opencode-cleanup.sh} ${./modules/ai/opencode-cleanup.sh}
             touch "$out"
           '';
-          # OpenCode and OpenChamber are gone from the shared configuration, and the activation
-          # runs the cleanup of what earlier generations installed.
+          # The OpenCode CLI is back from nixpkgs-unstable, OpenChamber stays gone, and the
+          # activation still runs the cleanup of what earlier generations installed.
           opencode-removed = let
             inherit (pkgs) lib;
             cfg = self.darwinConfigurations.gha-aarch64-darwin.config;
@@ -548,7 +548,8 @@
             assert !(cfg.launchd.user.envVariables ? OPENCODE_BINARY);
             assert !(cfg.launchd.user.agents ? opencode-binary-env);
             assert !home.programs.opencode.enable;
-            assert !(builtins.any (p: builtins.elem (p.pname or "") ["opencode" "openchamber-desktop"]) home.home.packages);
+            assert builtins.any (p: (p.pname or "") == "opencode") home.home.packages;
+            assert !(builtins.any (p: (p.pname or "") == "openchamber-desktop") home.home.packages);
             assert lib.hasInfix "opencode-cleanup.sh" cfg.system.activationScripts.postActivation.text;
             # The generation does not set OPENCODE_BINARY, so the cleanup unsets it.
             assert lib.hasInfix "/user/Library/LaunchAgents 0" cfg.system.activationScripts.postActivation.text;
