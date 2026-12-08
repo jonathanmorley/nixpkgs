@@ -1,4 +1,4 @@
-{...}: {
+{pkgs, ...}: {
   # Enable trajectory with default configuration.
   services.trajectory = {
     enable = true;
@@ -6,6 +6,9 @@
     identity.user_email = "morley.jonathan@gmail.com";
     clients = ["cc"];
   };
+
+  # OpenCode CLI, from nixpkgs-unstable (see the overlay in mkDarwinSystem).
+  home.packages = [pkgs.opencode];
 
   programs.git.ignores = [
     "/.worktrees/"

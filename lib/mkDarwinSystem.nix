@@ -64,6 +64,8 @@ in
                 # fnox from nixpkgs rather than its flake, which evaluates
                 # with a deprecation warning and misses the binary cache.
                 fnox = nixpkgs-unstable.legacyPackages.${prev.stdenv.hostPlatform.system}.fnox;
+                # The stable pin's opencode is an old V1; unstable carries V2.
+                opencode = nixpkgs-unstable.legacyPackages.${prev.stdenv.hostPlatform.system}.opencode;
                 oktaws = oktaws.packages.${prev.stdenv.hostPlatform.system}.default;
                 trajectory = prev.callPackage ../pkgs/trajectory {};
                 windscribe = prev.callPackage ../pkgs/windscribe {};
