@@ -7,9 +7,8 @@
   # not nixpkgs — nixpkgs lags (e.g. no 8.12.40 in stable or unstable).
 
   home-manager.users.${config.system.primaryUser} = lib.mkIf (config.jm.sshProvider == "1password") {
-    # SSH Authentication
-    programs.ssh.settings."*".IdentityAgent = "\"/Users/${config.system.primaryUser}/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock\"";
-    # Git Commit Signing
+    # Git commit signing. op-ssh-sign talks to 1Password itself, so the flake's SSH login config
+    # does not name the 1Password agent; git is configured for GitHub over HTTPS.
     programs.git.settings.gpg.ssh.program = "/Applications/1Password.app/Contents/MacOS/op-ssh-sign";
   };
 }

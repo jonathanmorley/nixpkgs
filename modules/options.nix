@@ -10,7 +10,7 @@
     sshProvider = lib.mkOption {
       type = lib.types.nullOr (lib.types.enum ["1password" "bitwarden"]);
       default = null;
-      description = "SSH provider for authentication and commit signing.";
+      description = "SSH provider for commit signing.";
       example = "1password";
     };
 

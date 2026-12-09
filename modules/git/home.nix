@@ -76,7 +76,11 @@ in {
     ));
   };
 
-  # Authentication (HTTPS)
+  # Authentication: git is configured for GitHub over HTTPS with this helper. The
+  # SSH keys above are only for commit signing, and the flake's SSH config does
+  # not point ssh at a provider's agent. A remote written as an SSH URL gets no
+  # key from the flake; it works only if ssh finds an accepted key elsewhere
+  # (SSH_AUTH_SOCK, ~/.ssh or other SSH config).
   programs.git.settings.credential."https://github.com".helper = [
     ""
     "!${pkgs.writeShellScript "github-credential-helper" ''
@@ -84,17 +88,14 @@ in {
       echo password=$(${lib.getExe pkgs.gh} auth token --user jonathanmorley)
     ''}"
   ];
-  # Authentication (SSH)
-  programs.ssh.settings."github.com" = {
-    IdentitiesOnly = true;
-    IdentityFile = builtins.toFile "github.com.pub" specialArgs.sshKeys."github.com";
-  };
 
   home.packages = with pkgs; [
     gh
     git-filter-repo
   ];
   home.shellAliases.gls = ''${pkgs.git}/bin/git log --pretty='format:' --name-only | ${pkgs.gnugrep}/bin/grep -oP "^''$(${pkgs.git}/bin/git rev-parse --show-prefix)\K.*" | cut -d/ -f1 | sort -u'';
+  # Clones a GitHub repo to ~/Developer/<org>/<repo>, always over HTTPS: a
+  # git@github.com: URL is read only for its org and repo.
   home.shellAliases.gcl = ''
     f() {
       local url="$1"
@@ -113,6 +114,6 @@ in {
       fi
       target="$HOME/Developer/$org/$repo"
       mkdir -p "$HOME/Developer/$org"
-      ${pkgs.git}/bin/git clone "$url" "$target" && cd "$target"
+      ${pkgs.git}/bin/git clone "https://github.com/$org/$repo.git" "$target" && cd "$target"
     }; f'';
 }
