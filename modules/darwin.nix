@@ -122,8 +122,16 @@ in {
         name = "warp";
         greedy = true;
       }
-      # Cannot allow screensharing with nix package
-      "zoom"
+      # Cannot allow screensharing with nix package. It self-updates
+      # (auto_updates), so brew bundle skips it on upgrade unless greedy.
+      # Greedy reinstalls it when brew's recorded version differs from the
+      # pinned tap's, whatever version the app updated itself to. Warning: a
+      # switch that reinstalls Zoom can kill a running client and end a
+      # call, so don't switch during one.
+      {
+        name = "zoom";
+        greedy = true;
+      }
     ];
   };
 
