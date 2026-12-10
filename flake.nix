@@ -561,6 +561,47 @@
             assert builtins.elem "/.worktrees/" ignores;
             assert !(builtins.elem "docs/superpowers/" ignores);
               pkgs.runCommand "git-ignores" {} "touch $out";
+          # Git is configured for GitHub over HTTPS with the credential helper: no GitHub-specific
+          # SSH host block, no IdentityAgent (an SSH provider is only for signing), no URL rewrite,
+          # and commits are still signed with the SSH key. medusa (1Password) and gha switched to
+          # Bitwarden are checked too, as configurations with an SSH provider.
+          git-https-auth = let
+            inherit (pkgs) lib;
+            gha = self.darwinConfigurations.gha-aarch64-darwin;
+            homes = {
+              gha = gha.config.home-manager.users.runner;
+              bitwarden =
+                (gha.override (old: {specialArgs = old.specialArgs // {sshProvider = "bitwarden";};}))
+                .config
+                .home-manager
+                .users
+                .runner;
+              medusa = self.darwinConfigurations.medusa.config.home-manager.users.jonathan;
+            };
+            ok = home: let
+              git = home.programs.git;
+              helper = git.settings.credential."https://github.com".helper;
+            in
+              !(home.programs.ssh.settings ? "github.com")
+              && !(home.programs.ssh.settings."*".data ? IdentityAgent)
+              && !(lib.hasInfix "IdentityAgent" home.home.file.".ssh/config".text)
+              && !(git.settings ? url)
+              && builtins.length helper == 2
+              && builtins.head helper == ""
+              && lib.hasInfix "github-credential-helper" (lib.last helper)
+              && git.signing.format == "ssh"
+              && git.signing.signByDefault;
+          in
+            assert ok homes.gha;
+            assert ok homes.bitwarden;
+            assert ok homes.medusa;
+            assert homes.medusa.programs.git.signing.key == keys.personal;
+            assert lib.hasInfix "bitwarden-ssh-sign" homes.bitwarden.programs.git.settings.gpg.ssh.program;
+            assert homes.medusa.programs.git.settings.gpg.ssh.program == "/Applications/1Password.app/Contents/MacOS/op-ssh-sign";
+              pkgs.runCommand "git-https-auth" {nativeBuildInputs = [pkgs.git];} ''
+                ${pkgs.bash}/bin/bash ${./tests/gcl.sh} ${pkgs.writeText "gcl" homes.gha.home.shellAliases.gcl} ${pkgs.zsh}/bin/zsh
+                touch "$out"
+              '';
         };
         devShells.default = config.pre-commit.devShell;
         pre-commit.settings = {

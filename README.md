@@ -42,8 +42,18 @@ Available profiles:
 
 Available SSH providers:
 
-- `"1password"` — SSH agent and Git signing via 1Password
-- `"bitwarden"` — SSH agent and Git signing via Bitwarden
+- `"1password"` — Git commit signing via 1Password
+- `"bitwarden"` — Git commit signing via Bitwarden (keep the Bitwarden app's SSH agent on: the signer uses its socket)
+
+## Git authentication
+
+The flake configures git to authenticate to GitHub over HTTPS. The credential helper in [`modules/git/home.nix`](modules/git/home.nix) answers for `https://github.com` with the token from `gh auth token --user jonathanmorley`, so log that account in with `gh auth login` first. The flake writes no GitHub-specific SSH configuration (no `github.com` host block), and the `gcl` alias clones over HTTPS even when given a `git@github.com:` URL. `sshKeys` and the SSH provider are only used to sign commits: the flake removes the provider's agent from the SSH login configuration (it writes no `IdentityAgent` line).
+
+Remotes written as SSH URLs (`git@github.com:<owner>/<repo>.git`) are not rewritten. The flake no longer gives them a key, but ssh can still authenticate them with any key it finds elsewhere: an agent in `SSH_AUTH_SOCK`, a key in `~/.ssh`, or other SSH configuration. Where none of those has a key GitHub accepts, they fail with `Permission denied (publickey)`. Point each SSH remote at HTTPS:
+
+```sh
+git remote set-url origin https://github.com/<owner>/<repo>.git
+```
 
 ## Binary Caches
 
