@@ -72,7 +72,10 @@ in {
     format = "ssh";
     ssh.allowedSignersFile = lib.mkDefault (toString (
       pkgs.writeText "allowed_signers"
-      "morley.jonathan@gmail.com namespaces='git' ${specialArgs.sshKeys."github.com"}"
+      (import ./allowed-signers.nix {
+        principal = "morley.jonathan@gmail.com";
+        key = specialArgs.sshKeys."github.com";
+      })
     ));
   };
 

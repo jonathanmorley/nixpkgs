@@ -602,6 +602,19 @@
                 ${pkgs.bash}/bin/bash ${./tests/gcl.sh} ${pkgs.writeText "gcl" homes.gha.home.shellAliases.gcl} ${pkgs.zsh}/bin/zsh
                 touch "$out"
               '';
+          # The default allowed signers file is built from modules/git/allowed-signers.nix, and
+          # ssh-keygen verifies a git signature against a line from it (tests/allowed-signers.sh).
+          git-allowed-signers = let
+            principal = "morley.jonathan@gmail.com";
+            line = key: import ./modules/git/allowed-signers.nix {inherit principal key;};
+            medusa = self.darwinConfigurations.medusa;
+          in
+            assert medusa.config.home-manager.users.jonathan.programs.git.settings.gpg.ssh.allowedSignersFile
+            == toString (medusa.pkgs.writeText "allowed_signers" (line keys.personal));
+              pkgs.runCommand "git-allowed-signers" {nativeBuildInputs = [pkgs.openssh];} ''
+                ${pkgs.bash}/bin/bash ${./tests/allowed-signers.sh} ${pkgs.writeText "allowed_signers" (line "@key@")} ${pkgs.lib.escapeShellArg principal}
+                touch "$out"
+              '';
         };
         devShells.default = config.pre-commit.devShell;
         pre-commit.settings = {
