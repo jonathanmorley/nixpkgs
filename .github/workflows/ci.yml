@@ -6,6 +6,10 @@ on:
   push:
     branches: [main]
 
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   format:
     runs-on: ubuntu-latest
@@ -19,6 +23,10 @@ jobs:
       - run: nix fmt -- --ci
 
   nix:
+    # The merge commit has the same tree the PR just checked; re-running the
+    # macOS job on push only re-downloads from cachix. The format job above
+    # still runs on push (it is ~20s on ubuntu).
+    if: github.event_name == 'pull_request'
     runs-on: macos-latest
     permissions:
       contents: read

@@ -623,6 +623,10 @@
               '';
         };
         devShells.default = config.pre-commit.devShell;
+        # The treefmt hook runs as checks.treefmt and in the CI format job
+        # (`nix fmt -- --ci`); a pre-commit check would run the same treefmt
+        # a third time in `nix flake check`. The devShell hook is unaffected.
+        pre-commit.check.enable = false;
         pre-commit.settings = {
           hooks.treefmt = {
             enable = true;
