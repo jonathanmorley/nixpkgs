@@ -42,7 +42,6 @@ in
         })
         ../modules/options.nix
         ../modules/darwin.nix
-        ../modules/ai/darwin.nix
         ../modules/secrets/bitwarden.darwin.nix
         ../modules/secrets/1password.darwin.nix
         {
