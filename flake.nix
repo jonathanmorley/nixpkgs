@@ -18,8 +18,14 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     flake-parts.url = "github:hercules-ci/flake-parts";
-    treefmt-nix.url = "github:numtide/treefmt-nix";
-    git-hooks-nix.url = "github:cachix/git-hooks.nix";
+    treefmt-nix = {
+      url = "github:numtide/treefmt-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    git-hooks-nix = {
+      url = "github:cachix/git-hooks.nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     gitignore = {
       url = "github:github/gitignore";
       flake = false;
@@ -617,6 +623,10 @@
               '';
         };
         devShells.default = config.pre-commit.devShell;
+        # The treefmt hook runs as checks.treefmt and in the CI format job
+        # (`nix fmt -- --ci`); a pre-commit check would run the same treefmt
+        # a third time in `nix flake check`. The devShell hook is unaffected.
+        pre-commit.check.enable = false;
         pre-commit.settings = {
           hooks.treefmt = {
             enable = true;
