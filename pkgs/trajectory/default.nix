@@ -1,9 +1,16 @@
 {
+  curl,
   fetchFromGitHub,
   fetchurl,
+  git,
+  gnutar,
+  gzip,
+  jq,
   lib,
+  nix,
   runtimeShell,
   stdenvNoCC,
+  writeShellApplication,
 }: let
   system = stdenvNoCC.hostPlatform.system;
   assets = {
@@ -98,6 +105,12 @@ in
 
       runHook postInstall
     '';
+
+    passthru.updateScript = writeShellApplication {
+      name = "trajectory-update";
+      runtimeInputs = [curl git gnutar gzip jq nix];
+      text = builtins.readFile ./update.sh;
+    };
 
     meta = {
       description = "Observe AI coding agents like production systems";
