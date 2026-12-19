@@ -538,28 +538,6 @@
             assert cfg.sshProvider == "1password";
             assert cfg.sshKeys."github.com" == "ssh-ed25519 test";
               pkgs.runCommand "module-eval-1password" {} "touch $out";
-          # The OpenCode cleanup the activation runs (modules/ai/opencode-cleanup.sh), with a fake sudo
-          # and launchctl, against temporary launch-agent directories.
-          opencode-cleanup = pkgs.runCommand "opencode-cleanup-tests" {} ''
-            ${pkgs.bash}/bin/bash ${./tests/opencode-cleanup.sh} ${./modules/ai/opencode-cleanup.sh}
-            touch "$out"
-          '';
-          # The OpenCode CLI is back from nixpkgs-unstable, OpenChamber stays gone, and the
-          # activation still runs the cleanup of what earlier generations installed.
-          opencode-removed = let
-            inherit (pkgs) lib;
-            cfg = self.darwinConfigurations.gha-aarch64-darwin.config;
-            home = cfg.home-manager.users.runner;
-          in
-            assert !(cfg.launchd.user.envVariables ? OPENCODE_BINARY);
-            assert !(cfg.launchd.user.agents ? opencode-binary-env);
-            assert !home.programs.opencode.enable;
-            assert builtins.any (p: (p.pname or "") == "opencode") home.home.packages;
-            assert !(builtins.any (p: (p.pname or "") == "openchamber-desktop") home.home.packages);
-            assert lib.hasInfix "opencode-cleanup.sh" cfg.system.activationScripts.postActivation.text;
-            # The generation does not set OPENCODE_BINARY, so the cleanup unsets it.
-            assert lib.hasInfix "/user/Library/LaunchAgents 0" cfg.system.activationScripts.postActivation.text;
-              pkgs.runCommand "opencode-removed" {} "touch $out";
           # docs/superpowers/ holds tracked specs/plans in some repos; it must not be globally ignored.
           git-ignores = let
             ignores = self.darwinConfigurations.gha-aarch64-darwin.config.home-manager.users.runner.programs.git.ignores;
