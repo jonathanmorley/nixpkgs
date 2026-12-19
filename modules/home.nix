@@ -49,35 +49,6 @@
   programs.nix-index.enable = true;
   programs.ripgrep.enable = true;
   programs.starship.enable = true;
-  programs.topgrade = {
-    enable = true;
-    settings = {
-      misc = {
-        assume_yes = true;
-        pre_sudo = true;
-        cleanup = true;
-        disable = [
-          "bun"
-          "cargo"
-          "containers"
-          "dotnet"
-          "helm"
-          "node"
-          "nix"
-          "pip3"
-          "pnpm"
-          "rustup"
-          "yarn"
-        ];
-      };
-      commands = lib.optionalAttrs pkgs.stdenv.isDarwin {
-        Nix = "darwin-rebuild switch ${(lib.cli.toCommandLineShellGNU {} {
-          refresh = true;
-          flake = "github:jonathanmorley/nixpkgs";
-        })}";
-      };
-    };
-  };
   programs.zsh = {
     enable = true;
     dotDir = "${config.xdg.configHome}/zsh";
@@ -139,6 +110,7 @@
   home.shellAliases = {
     cat = "${pkgs.bat}/bin/bat";
     nix-clean = "sudo nix-collect-garbage --delete-older-than 30d";
+    nixswitch = "sudo darwin-rebuild switch --refresh --flake github:jonathanmorley/nixpkgs";
   };
 
   programs.ssh = {
