@@ -41,7 +41,7 @@ for platform in "${platforms[@]}"; do
   old_hash[$platform]="$(sed -n "s/^[[:space:]]*$platform = \"\(sha256-[^\"]*\)\".*/\1/p" "$pkg" | head -n1)"
   asset="${assets[$platform]}"
   curl -fsSL -o "$tmp/$asset" "https://github.com/jonathanmorley/oktaws/releases/download/$latest_tag/$asset"
-  hex="$(nix hash file --type sha256 "$tmp/$asset")"
+  hex="$(nix hash file --base16 --type sha256 "$tmp/$asset")"
   sidecar="$(curl -fsSL "https://github.com/jonathanmorley/oktaws/releases/download/$latest_tag/$asset.sha256" | awk '{print $1}')"
   [ "$hex" = "$sidecar" ] || {
     echo "update.sh: $asset hash $hex != sidecar $sidecar" >&2
