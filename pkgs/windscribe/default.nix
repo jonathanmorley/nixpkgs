@@ -8,7 +8,7 @@
   stdenvNoCC,
   writeShellApplication,
 }: let
-  version = "2.23.11";
+  version = "2.24.12";
 in
   stdenvNoCC.mkDerivation (_finalAttrs: rec {
     pname = "windscribe";
@@ -16,7 +16,7 @@ in
 
     src = fetchurl {
       url = "https://deploy.totallyacdn.com/desktop-apps/${version}/Windscribe_${version}_universal.dmg";
-      hash = "sha256-OTqcBlCma0/qh3Fvmkc2miDLcGgcssxu4M7xV/aT0RY=";
+      hash = "sha256-ClYkRj0a1JWRgdcxdli3r9MSGALDoug+ZT1+uF0VNKk=";
     };
     dontUnpack = true;
 

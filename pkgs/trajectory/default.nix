@@ -20,15 +20,15 @@
     aarch64-linux = "trajectory-linux-arm64";
   };
   hashes = {
-    aarch64-darwin = "sha256-SdcNNCG4QAuW5wdIAduowUBfQjD9bjPZorBhFYLZ4BI=";
-    x86_64-darwin = "sha256-MoU9Txlu3IujFhD/SDG+CiOhFxjv1CKPBA06S1I5lso=";
-    x86_64-linux = "sha256-McCE/HVjtWa0hWlGOlPGBGm/41FHjLj4fDe72jgy2DA=";
-    aarch64-linux = "sha256-PwT1pSZ4nQsRjoqvjqNW0V+2r4FHtFeaU9W/73s0i0s=";
+    aarch64-darwin = "sha256-BtljXcwiaZ0vJCtpuKcgbqtuJE1mHwfY5XLeUp8HT2k=";
+    x86_64-darwin = "sha256-zfaJPS3pcCd6Q9sahPqCEomDNpQW9+0tBhBVU0gyySI=";
+    x86_64-linux = "sha256-FNACFsCsVGbgPzfWq2LLOrHAWT8bcz3SVgxIBovTWzY=";
+    aarch64-linux = "sha256-xQKasrJfhVJuAQdhp7WBb9HmBbeuZTR/sCiEOx4F0/g=";
   };
 in
   stdenvNoCC.mkDerivation (_finalAttrs: rec {
     pname = "trajectory";
-    version = "0.6.4";
+    version = "0.6.5";
 
     asset = assets.${system} or (throw "Unsupported Trajectory platform: ${system}");
 
@@ -56,7 +56,7 @@ in
       owner = "datadog-labs";
       repo = "trajectory";
       rev = "v${version}";
-      hash = "sha256-3FvcKHN2hEcAzuVGaAVWKf1zRJFm5hNi9ne8GT2zBe4=";
+      hash = "sha256-70IsTZDCF/f0PuzEBQXjIiRHr4TJt70FzkAjkVnzfo8=";
     };
 
     dontUnpack = true;
