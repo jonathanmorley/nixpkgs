@@ -110,7 +110,7 @@
   home.shellAliases = {
     cat = "${pkgs.bat}/bin/bat";
     nix-clean = "sudo nix-collect-garbage --delete-older-than 30d";
-    nixswitch = "sudo darwin-rebuild switch --refresh --flake github:jonathanmorley/nixpkgs";
+    nix-switch = "sudo darwin-rebuild switch --refresh --flake github:jonathanmorley/nixpkgs";
   };
 
   programs.ssh = {
