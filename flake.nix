@@ -14,8 +14,10 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     oktaws = {
-      url = "github:jonathanmorley/oktaws/v0.23.0";
+      url = "github:jonathanmorley/oktaws/v0.24.0";
       inputs.nixpkgs.follows = "nixpkgs";
+      inputs.flake-parts.follows = "flake-parts";
+      inputs.treefmt-nix.follows = "treefmt-nix";
     };
     flake-parts.url = "github:hercules-ci/flake-parts";
     treefmt-nix = {
