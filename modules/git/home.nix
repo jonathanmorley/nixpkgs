@@ -1,4 +1,5 @@
 {
+  config,
   pkgs,
   lib,
   specialArgs,
@@ -73,7 +74,7 @@ in {
     ssh.allowedSignersFile = lib.mkDefault (toString (
       pkgs.writeText "allowed_signers"
       (import ./allowed-signers.nix {
-        principal = "morley.jonathan@gmail.com";
+        principal = config.programs.git.settings.user.email;
         key = specialArgs.sshKeys."github.com";
       })
     ));
