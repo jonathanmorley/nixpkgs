@@ -595,6 +595,20 @@
           in
             assert medusa.config.home-manager.users.jonathan.programs.git.settings.gpg.ssh.allowedSignersFile
             == toString (medusa.pkgs.writeText "allowed_signers" (line keys.personal));
+            # The principal follows user.email, so a consumer that sets another address still
+            # gets a matching principal; a host with no key (the CI host) gets no line at all.
+            assert let
+              other = medusa.override {
+                extraHomeModules = [{programs.git.settings.user.email = "someone@example.com";}];
+              };
+            in
+              other.config.home-manager.users.jonathan.programs.git.settings.gpg.ssh.allowedSignersFile
+              == toString (medusa.pkgs.writeText "allowed_signers" (import ./modules/git/allowed-signers.nix {
+                principal = "someone@example.com";
+                key = keys.personal;
+              }));
+            assert self.darwinConfigurations.gha-aarch64-darwin.config.home-manager.users.runner.programs.git.settings.gpg.ssh.allowedSignersFile
+            == toString (medusa.pkgs.writeText "allowed_signers" "");
               pkgs.runCommand "git-allowed-signers" {nativeBuildInputs = [pkgs.openssh];} ''
                 ${pkgs.bash}/bin/bash ${./tests/allowed-signers.sh} ${pkgs.writeText "allowed_signers" (line "@key@")} ${pkgs.lib.escapeShellArg principal}
                 touch "$out"
@@ -628,7 +642,7 @@
           };
 
           # Personal Macbook Air
-          "medusa" = mkDarwinSystem {
+          "medusa" = nixpkgs.lib.makeOverridable mkDarwinSystem {
             specialArgs = {
               inherit stateVersions;
               profiles = ["personal"];
