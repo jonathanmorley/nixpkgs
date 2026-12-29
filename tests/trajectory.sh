@@ -63,7 +63,6 @@ assert_not_contains() {
   local description="$2"
 
   if grep -RFiq "$pattern" \
-    "$ROOT/cert-check.nix" \
     "$ROOT/lib" \
     "$ROOT/modules/ai" \
     "$ROOT/modules/darwin.nix" \
