@@ -198,11 +198,11 @@
     "homebrew-orca": {
       "flake": false,
       "locked": {
-        "lastModified": 1797692902,
-        "narHash": "sha256-qt6yR7DfTljyifEcGQdqZQSmwSBN26GRjam/Hsp0o9Y=",
+        "lastModified": 1798642672,
+        "narHash": "sha256-mO/xrxD61vQIGu/BnLaa61U+VnzVegBf5yJ+sMsXR44=",
         "owner": "stablyai",
         "repo": "homebrew-orca",
-        "rev": "7ae17b802a7795806d220aec9ba24b2b7ee70086",
+        "rev": "50fd784acd4cc791e51e70f3b300909b150032cb",
         "type": "github"
       },
       "original": {
