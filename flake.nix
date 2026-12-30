@@ -1,6 +1,13 @@
 {
   description = "Jonathan's Configurations";
 
+  nixConfig = {
+    extra-substituters = ["https://oktaws.cachix.org"];
+    extra-trusted-public-keys = [
+      "oktaws.cachix.org-1:qutC6aS3MnMxpfodzCt8lIqoJcOuNJ4ONDMiiK05cPk="
+    ];
+  };
+
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixpkgs-26.05-darwin";
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixpkgs-unstable";
@@ -14,7 +21,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     oktaws = {
-      url = "github:jonathanmorley/oktaws/v0.23.0";
+      url = "github:jonathanmorley/oktaws";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     flake-parts.url = "github:hercules-ci/flake-parts";
