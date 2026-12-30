@@ -8,7 +8,6 @@
   nix-homebrew,
   nixpkgs,
   nixpkgs-unstable,
-  oktaws,
 }: {
   system ? "aarch64-darwin",
   specialArgs,
@@ -65,7 +64,9 @@ in
                 fnox = nixpkgs-unstable.legacyPackages.${prev.stdenv.hostPlatform.system}.fnox;
                 # The stable pin's opencode is an old V1; unstable carries V2.
                 opencode = nixpkgs-unstable.legacyPackages.${prev.stdenv.hostPlatform.system}.opencode;
-                oktaws = oktaws.packages.${prev.stdenv.hostPlatform.system}.default;
+                # Release binary (pkgs/oktaws), not the crane source build
+                # from oktaws' own flake: no Rust compile in CI/feedback loop.
+                oktaws = prev.callPackage ../pkgs/oktaws {};
                 trajectory = prev.callPackage ../pkgs/trajectory {};
                 windscribe = prev.callPackage ../pkgs/windscribe {};
               })

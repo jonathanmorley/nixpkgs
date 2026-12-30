@@ -13,10 +13,6 @@
       url = "github:nix-darwin/nix-darwin/nix-darwin-26.05";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    oktaws = {
-      url = "github:jonathanmorley/oktaws/v0.23.0";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     flake-parts.url = "github:hercules-ci/flake-parts";
     treefmt-nix = {
       url = "github:numtide/treefmt-nix";
@@ -53,13 +49,12 @@
     nixpkgs,
     home-manager,
     darwin,
-    oktaws,
     flake-parts,
     gitignore,
     ...
   }: let
     mkDarwinSystem = import ./lib/mkDarwinSystem.nix {
-      inherit darwin home-manager nixpkgs oktaws gitignore;
+      inherit darwin home-manager nixpkgs gitignore;
       inherit (inputs) nixpkgs-unstable nix-homebrew homebrew-core homebrew-cask homebrew-orca;
     };
 
